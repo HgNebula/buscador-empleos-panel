@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel del buscador de empleos</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2733;--mut:#5d6c7b;--line:#dde3ea;--pri:#0b6bcb;--ok:#1a8a4a;--warn:#b7791f;--bad:#c53030;--navy:#12304a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{background:var(--navy);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:19px}header small{opacity:.75;display:block;font-size:12px;margin-top:2px}
+main{max-width:980px;margin:18px auto 40px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .t{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:30px;font-weight:700;margin:4px 0 2px}.kpi .v.sm{font-size:20px;line-height:1.5}.kpi .s{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:#e8edf2;border-radius:6px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:var(--pri)}
+.bar.ok>i{background:var(--ok)}.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--bad)}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+select,input[type=text],input[type=password]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:18px;padding:6px 12px;cursor:pointer;user-select:none;font-size:14px;background:#fff}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer}
+button:disabled{background:#a9b6c3;cursor:not-allowed}button.sec{background:#e8edf2;color:var(--ink)}
+.msg{border-radius:8px;padding:9px 12px;font-size:14px;margin-top:10px}
+.msg.bad{background:#fdecec;color:var(--bad)}.msg.warn{background:#fff6e0;color:var(--warn)}.msg.ok{background:#e6f6ec;color:var(--ok)}.msg.info{background:#eaf3fc;color:#0b4f96}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.sw input{width:18px;height:18px}
+article.of{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+article.of h3{margin:0 0 2px;font-size:15px}article.of p{margin:1px 0;font-size:13px;color:var(--mut)}
+.tag{background:#e3f0fb;color:#0b5394;border-radius:10px;padding:1px 8px;margin-right:4px;font-size:12px}
+a.btn{background:var(--pri);color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;white-space:nowrap;font-size:14px}
+.hide{display:none}.mut{color:var(--mut);font-size:13px}
+ol{margin:6px 0 0 18px;padding:0;font-size:14px}ol li{margin-bottom:5px}
+code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13px}
+@media(max-width:560px){article.of{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Panel del buscador de empleos</h1><small id="sub">Conectando…</small></div>
+  <button class="sec" id="salir" style="display:none">Cerrar sesión</button>
+</header>
+<main>
+
+<section class="card hide" id="conexion">
+  <h2>Conectar con tu repositorio</h2>
+  <p class="mut">Este panel no guarda nada en ningún servidor: lee y escribe directamente en tu repositorio privado de GitHub. El token se queda solo en este navegador.</p>
+  <ol>
+    <li>Entra a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+    <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca solo el repositorio del buscador.</li>
+    <li>En <b>Permissions → Repository permissions</b>, pon <b>Contents: Read and write</b>. Nada más.</li>
+    <li>Pon una expiración (por ejemplo 90 días), crea el token y pégalo aquí.</li>
+  </ol>
+  <div class="grid" style="margin-top:12px">
+    <div><label for="repo">Repositorio (usuario/nombre)</label><input type="text" id="repo" placeholder="usuario/nombre-del-repositorio" autocomplete="off"></div>
+    <div><label for="token">Token</label><input type="password" id="token" placeholder="github_pat_…" autocomplete="off"></div>
+  </div>
+  <div class="row"><button id="conectar">Conectar</button><a href="?demo" class="mut">Ver con datos de ejemplo</a></div>
+  <div id="msgConexion"></div>
+</section>
+
+<div id="panel" class="hide">
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Horario de búsqueda</h2>
+    <label class="sw"><input type="checkbox" id="activo"> Buscador activo</label>
+    <div id="formHorario" style="margin-top:12px">
+      <div class="grid">
+        <div><label for="horaInicio">Desde las</label><select id="horaInicio"></select></div>
+        <div><label for="horaFin">Hasta las</label><select id="horaFin"></select></div>
+        <div><label for="cadaHoras">Buscar cada</label><select id="cadaHoras"></select></div>
+        <div><label for="busquedasPorCorrida">Búsquedas por corrida</label><select id="busquedasPorCorrida"></select></div>
+      </div>
+      <div style="margin-top:12px"><label>Días</label><div class="chips" id="dias"></div></div>
+      <label class="sw" style="margin-top:12px"><input type="checkbox" id="completaPrimera"> La primera corrida del día usa todas las búsquedas (cubre «junior» y «remoto»)</label>
+    </div>
+    <div id="resumen" class="msg info"></div>
+    <div id="avisos"></div>
+    <div class="row">
+      <button id="guardar" disabled>Guardar horario</button>
+      <span class="mut" id="proxima"></span>
+    </div>
+    <div id="msgGuardar"></div>
+    <p class="mut" style="margin-bottom:0">El buscador se despierta cada hora, entre las 6:00 y las 22:00 (hora de Ecuador), y solo busca si el horario lo indica. Los cambios se aplican en la próxima hora en punto. Aunque guardes un horario válido, el programa vuelve a comprobar el cupo antes de cada búsqueda y se detiene solo si se acabara.</p>
+  </section>
+
+  <section class="card">
+    <h2>Ofertas encontradas</h2>
+    <input type="text" id="filtro" placeholder="Filtrar por título, empresa o ciudad…">
+    <div id="ofertas" style="margin-top:6px"></div>
+  </section>
+</div>
+</main>
+
+<script src="planificador.js"></script>
+<script>
+'use strict';
+const P = window.Planificador;
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = (id) => document.getElementById(id);
+const LS = { repo: 'be.repo', token: 'be.token' };
+const NOMBRE_DIA = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 0: 'D' };
+const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0];
+
+const S = { estado: null, config: null, ofertas: [], horario: null, sha: null, horarioGuardado: null, repo: '', token: '' };
+
+// ---------------------------------------------------------------- utilidades
+function el(tag, props, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+  }
+  hijos.flat().forEach((h) => e.append(h));
+  return e;
+}
+function msg(donde, clase, texto) { const d = $(donde); d.replaceChildren(); if (texto) d.append(el('div', { class: 'msg ' + clase, text: texto })); }
+function hh(n) { return String(n).padStart(2, '0') + ':00'; }
+function fmtFechaHora(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('es-EC', { timeZone: P.TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+function deb64(b) { return decodeURIComponent(escape(atob(b.replace(/\n/g, '')))); }
+
+// ---------------------------------------------------------------- GitHub
+async function gh(ruta, opts) {
+  const r = await fetch(`https://api.github.com/repos/${S.repo}/contents/${ruta}`, Object.assign({
+    headers: { Authorization: 'Bearer ' + S.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    cache: 'no-store',
+  }, opts));
+  return r;
+}
+async function leer(ruta, porDefecto) {
+  const r = await gh(ruta);
+  if (r.status === 404) return { datos: porDefecto, sha: null };
+  if (r.status === 401 || r.status === 403) throw new Error('GitHub rechazó el token (' + r.status + '). Revisa que tenga permiso «Contents» sobre ese repositorio y que no haya expirado.');
+  if (!r.ok) throw new Error('No pude leer ' + ruta + ' (' + r.status + ').');
+  const j = await r.json();
+  return { datos: JSON.parse(deb64(j.content)), sha: j.sha };
+}
+
+// ---------------------------------------------------------------- carga
+async function cargar() {
+  if (DEMO) { demo(); return; }
+  const [est, cfg, ofe, hor] = await Promise.all([
+    leer('estado.json', {}), leer('config.json', {}), leer('ofertas.json', []), leer('horario.json', null),
+  ]);
+  S.estado = est.datos; S.config = cfg.datos; S.ofertas = ofe.datos;
+  S.horario = P.normalizarHorario(hor.datos); S.sha = hor.sha;
+}
+
+function demo() {
+  const hoy = P.ahoraEC().fecha;
+  const ren = P.sumarDias(hoy, 17);
+  S.estado = { cuenta: { restantes: 188, limite: 250, usadas: 62, renovacion: ren, actualizado: new Date().toISOString() },
+    dia: { fecha: hoy, restantesInicio: 195, gastadas: 7 }, ultimaBusqueda: new Date(Date.now() - 2 * 3600000).toISOString() };
+  S.config = { reservaBusquedas: 20, busquedas: [1, 2, 3] };
+  S.ofertas = [
+    { titulo: 'Desarrollador .NET', empresa: 'NexTI Business Solutions', lugar: 'Guayaquil', publicado: 'hace 2 días', jornada: 'Tiempo completo', fuente: 'BeBee', enlace: 'https://example.com/1', fecha: new Date().toISOString() },
+    { titulo: 'Remote Software Developer', empresa: 'Acme', lugar: 'Ecuador', jornada: 'Tiempo completo', remoto: true, fuente: 'LinkedIn', enlace: 'https://example.com/2', fecha: new Date(Date.now() - 86400000 * 3).toISOString() },
+    { titulo: 'Desarrollador Angular', empresa: 'Iroute Solutions', lugar: 'Guayas', publicado: 'hace 12 días', fuente: 'Trabajos Diarios', enlace: 'https://example.com/3', fecha: new Date(Date.now() - 86400000 * 9).toISOString() },
+  ];
+  S.horario = P.normalizarHorario({}); S.sha = 'demo';
+}
+
+// ---------------------------------------------------------------- contexto de calculo
+function ctx() {
+  const c = S.estado.cuenta || {};
+  const ahora = P.ahoraEC();
+  const dia = S.estado.dia && S.estado.dia.fecha === ahora.fecha ? S.estado.dia : { gastadas: 0, restantesInicio: c.restantes || 0 };
+  const renovacion = c.renovacion || (() => { const [y, m] = ahora.fecha.split('-').map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); })();
+  return {
+    ahora, renovacion, restantes: c.restantes || 0, reserva: (S.config && S.config.reservaBusquedas) != null ? S.config.reservaBusquedas : 20,
+    nCompleta: (S.config && S.config.busquedas && S.config.busquedas.length) || 3, gastadasHoy: dia.gastadas || 0, dia,
+  };
+}
+
+// ---------------------------------------------------------------- KPIs
+function kpi(titulo, valor, sub, pct, clase) {
+  const k = el('div', { class: 'kpi' }, el('div', { class: 't', text: titulo }), el('div', { class: 'v' + (clase === 'sm' ? ' sm' : ''), text: valor }), el('div', { class: 's', text: sub }));
+  if (pct != null) k.append(el('div', { class: 'bar ' + (clase === 'sm' ? '' : (clase || '')) }, el('i', { style: 'width:' + Math.max(0, Math.min(100, pct)) + '%' })));
+  return k;
+}
+function pintarKpis() {
+  const x = ctx(); const c = S.estado.cuenta || {};
+  const limite = c.limite || 250;
+  const usadas = c.usadas != null ? c.usadas : limite - x.restantes;
+  const diasQ = P.listaDias(x.ahora.fecha, x.renovacion).length;
+  const utilizable = Math.max(0, x.restantes - x.reserva);
+  const presHoy = diasQ <= 1 ? Math.max(0, x.dia.restantesInicio - x.reserva)
+    : Math.floor(Math.max(0, (x.dia.restantesInicio || x.restantes) - x.reserva) / diasQ);
+  const valido = P.validar(S.horarioGuardado, x);
+  const proy = valido.proy.total;
+  const claseProy = proy > utilizable ? 'bad' : proy > utilizable * 0.9 ? 'warn' : 'ok';
+  const ofertas7 = S.ofertas.filter((o) => Date.now() - new Date(o.fecha).getTime() < 7 * 86400000).length;
+  const k = $('kpis'); k.replaceChildren(
+    kpi('Búsquedas disponibles', String(x.restantes), `de ${limite} · ${usadas} usadas · reserva ${x.reserva}`, (x.restantes / limite) * 100, x.restantes - x.reserva <= 0 ? 'bad' : ''),
+    kpi('Presupuesto de hoy', `${x.gastadasHoy} / ${presHoy}`, 'gastadas hoy / permitidas hoy', presHoy ? (x.gastadasHoy / presHoy) * 100 : 100, x.gastadasHoy >= presHoy ? 'warn' : ''),
+    kpi('Hasta la renovación', `${diasQ} días`, `el cupo se renueva el ${x.renovacion}`, null),
+    kpi('Gasto previsto del horario', String(proy), `de ${utilizable} utilizables hasta la renovación`, utilizable ? (proy / utilizable) * 100 : 100, claseProy),
+    kpi('Última búsqueda', S.estado.ultimaBusqueda ? fmtFechaHora(S.estado.ultimaBusqueda) : '—', 'hora de Ecuador', null, 'sm'),
+    kpi('Ofertas', String(S.ofertas.length), `${ofertas7} en los últimos 7 días`, null),
+  );
+  $('sub').textContent = DEMO ? 'Modo demostración (datos de ejemplo)' : `Repositorio ${S.repo} · cupo actualizado ${c.actualizado ? fmtFechaHora(c.actualizado) : '—'}`;
+}
+
+// ---------------------------------------------------------------- formulario
+function llenarSelect(id, desde, hasta, fmt) {
+  const s = $(id); s.replaceChildren();
+  for (let i = desde; i <= hasta; i++) s.append(el('option', { value: String(i), text: fmt ? fmt(i) : String(i) }));
+}
+function iniciarFormulario() {
+  llenarSelect('horaInicio', P.HORA_MIN, P.HORA_MAX, hh);
+  llenarSelect('horaFin', P.HORA_MIN, P.HORA_MAX, hh);
+  llenarSelect('cadaHoras', 1, 12, (n) => (n === 1 ? 'cada 1 hora' : `cada ${n} horas`));
+  llenarSelect('busquedasPorCorrida', 1, ctx().nCompleta, (n) => (n === 1 ? '1 búsqueda' : `${n} búsquedas`));
+  const d = $('dias'); d.replaceChildren();
+  ORDEN_DIAS.forEach((n) => {
+    const c = el('span', { class: 'chip', 'data-d': String(n), text: NOMBRE_DIA[n] });
+    c.onclick = () => { c.classList.toggle('on'); revalidar(); };
+    d.append(c);
+  });
+  ['activo', 'horaInicio', 'horaFin', 'cadaHoras', 'busquedasPorCorrida', 'completaPrimera'].forEach((id) => { $(id).onchange = revalidar; });
+  poner(S.horario);
+}
+function poner(h) {
+  $('activo').checked = h.activo;
+  $('horaInicio').value = h.horaInicio; $('horaFin').value = h.horaFin; $('cadaHoras').value = h.cadaHoras;
+  $('busquedasPorCorrida').value = h.busquedasPorCorrida; $('completaPrimera').checked = h.completaPrimera;
+  document.querySelectorAll('#dias .chip').forEach((c) => c.classList.toggle('on', h.dias.includes(Number(c.dataset.d))));
+}
+function leerFormulario() {
+  return {
+    activo: $('activo').checked,
+    horaInicio: Number($('horaInicio').value), horaFin: Number($('horaFin').value), cadaHoras: Number($('cadaHoras').value),
+    busquedasPorCorrida: Number($('busquedasPorCorrida').value), completaPrimera: $('completaPrimera').checked,
+    dias: [...document.querySelectorAll('#dias .chip.on')].map((c) => Number(c.dataset.d)),
+  };
+}
+
+function proximaCorrida(h, ultimaISO) {
+  // simula los despertares de cada hora (minuto 05) hasta encontrar el primero que cumpla el horario
+  const t0 = new Date(); t0.setUTCMinutes(5, 0, 0);
+  if (t0 < new Date()) t0.setUTCHours(t0.getUTCHours() + 1);
+  for (let i = 0; i < 24 * 9; i++) {
+    const t = new Date(t0.getTime() + i * 3600000);
+    const a = P.ahoraEC(t);
+    if (!h.activo || !h.dias.includes(a.dow) || a.hora < h.horaInicio || a.hora > h.horaFin || a.hora < P.HORA_MIN || a.hora > P.HORA_MAX) continue;
+    if (ultimaISO && (t - new Date(ultimaISO)) / 60000 < h.cadaHoras * 60 - 15) continue;
+    return t;
+  }
+  return null;
+}
+
+let ultimaValidacion = null;
+function revalidar() {
+  const crudo = leerFormulario();
+  const x = ctx();
+  const v = P.validar(crudo, x);
+  ultimaValidacion = v;
+  $('formHorario').style.opacity = crudo.activo ? 1 : .5;
+
+  const horas = P.horasDeCorrida(v.horario);
+  const res = $('resumen');
+  if (!crudo.activo) res.textContent = 'El buscador está en pausa: no gastará búsquedas.';
+  else if (v.errores.length) res.textContent = 'Revisa los datos del horario.';
+  else {
+    res.textContent = `${horas.length} corrida(s) por día activo (${horas.map((n) => hh(n)).join(', ')}). ` +
+      `Gasto previsto hasta el ${x.renovacion}: ${v.proy.total} de ${v.disponible} búsquedas utilizables ` +
+      `(${v.proy.diasActivos} días con búsquedas de ${v.proy.diasRestantes}).`;
+  }
+  const a = $('avisos'); a.replaceChildren();
+  v.errores.forEach((t) => a.append(el('div', { class: 'msg bad', text: t })));
+  v.avisos.forEach((t) => a.append(el('div', { class: 'msg warn', text: t })));
+  if (v.errores.some((t) => t.startsWith('Con este horario'))) {
+    const s = P.sugerirIntervalo(crudo, x);
+    if (s) a.append(el('div', { class: 'msg info', text: `Con las demás opciones iguales, el intervalo más corto que cabe es cada ${s} hora(s).` }));
+  }
+  const cambio = JSON.stringify(P.normalizarHorario(crudo)) !== JSON.stringify(S.horarioGuardado);
+  $('guardar').disabled = v.errores.length > 0 || !cambio;
+  const prox = proximaCorrida(v.horario, S.estado.ultimaBusqueda);
+  $('proxima').textContent = crudo.activo && prox
+    ? 'Próxima búsqueda aprox.: ' + prox.toLocaleString('es-EC', { timeZone: P.TZ, weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+}
+
+async function guardar() {
+  const crudo = leerFormulario();
+  const v = P.validar(crudo, ctx());
+  if (v.errores.length) { revalidar(); return; }
+  $('guardar').disabled = true;
+  msg('msgGuardar', 'info', 'Guardando…');
+  const h = v.horario;
+  try {
+    if (DEMO) { await new Promise((r) => setTimeout(r, 300)); S.horarioGuardado = h; msg('msgGuardar', 'ok', 'Demostración: no se guardó nada real.'); revalidar(); pintarKpis(); return; }
+    // vuelve a leer el cupo antes de guardar, por si cambió mientras tenías la pagina abierta
+    const est = await leer('estado.json', {}); S.estado = est.datos;
+    const v2 = P.validar(crudo, ctx());
+    if (v2.errores.length) { pintarKpis(); revalidar(); msg('msgGuardar', 'bad', 'El cupo cambió y este horario ya no cabe. No se guardó.'); return; }
+    const actual = await leer('horario.json', null);
+    const body = { message: 'Actualizar horario desde el panel', content: b64(JSON.stringify(h, null, 2) + '\n'), branch: 'main' };
+    if (actual.sha) body.sha = actual.sha;
+    const r = await gh('horario.json', { method: 'PUT', body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'El token no tiene permiso de escritura («Contents: Read and write») sobre este repositorio.' : 'GitHub respondió ' + r.status + '.');
+    S.horarioGuardado = h;
+    msg('msgGuardar', 'ok', 'Horario guardado. Se aplica en la próxima hora en punto.');
+    pintarKpis(); revalidar();
+  } catch (e) {
+    msg('msgGuardar', 'bad', e.message);
+    revalidar();
+  }
+}
+
+// ---------------------------------------------------------------- ofertas
+function enlaceSeguro(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (_) { return null; } }
+function pintarOfertas() {
+  const q = $('filtro').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const cont = $('ofertas'); cont.replaceChildren();
+  const lista = S.ofertas.filter((o) => (o.titulo + ' ' + o.empresa + ' ' + o.lugar).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
+  if (!lista.length) { cont.append(el('p', { class: 'mut', text: 'No hay ofertas que mostrar.' })); return; }
+  lista.slice(0, 200).forEach((o) => {
+    const etiquetas = el('p', {});
+    if (o.remoto) etiquetas.append(el('span', { class: 'tag', text: 'Remoto' }));
+    if (o.jornada) etiquetas.append(el('span', { class: 'tag', text: o.jornada }));
+    etiquetas.append(document.createTextNode([o.fuente, 'encontrada ' + fmtFechaHora(o.fecha)].filter(Boolean).join(' · ')));
+    const link = enlaceSeguro(o.enlace);
+    cont.append(el('article', { class: 'of' },
+      el('div', {}, el('h3', { text: o.titulo }), el('p', { text: [o.empresa, o.lugar, o.publicado].filter(Boolean).join(' · ') }), etiquetas),
+      link ? el('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Ver oferta' }) : ''));
+  });
+}
+
+// ---------------------------------------------------------------- arranque
+function mostrarConexion(texto) {
+  $('conexion').classList.remove('hide'); $('panel').classList.add('hide');
+  $('repo').value = localStorage.getItem(LS.repo) || '';
+  msg('msgConexion', 'bad', texto);
+}
+async function arrancar() {
+  S.repo = localStorage.getItem(LS.repo) || ''; S.token = localStorage.getItem(LS.token) || '';
+  if (!DEMO && (!S.repo || !S.token)) { mostrarConexion(''); $('sub').textContent = 'Sin conectar'; return; }
+  try {
+    await cargar();
+  } catch (e) { mostrarConexion(e.message); $('sub').textContent = 'Sin conexión'; return; }
+  if (!DEMO && !S.estado.cuenta) {
+    // el repositorio todavia no ha corrido en modo --auto, asi que no hay datos del cupo
+    S.estado.cuenta = { restantes: 0, limite: 250, renovacion: null };
+    $('panel').prepend(el('div', { class: 'msg warn', text: 'Aún no hay datos del cupo de SerpApi: se generan en la primera corrida automática del buscador. Hasta entonces no se puede validar un horario nuevo.' }));
+  }
+  $('conexion').classList.add('hide'); $('panel').classList.remove('hide'); $('salir').style.display = DEMO ? 'none' : '';
+  S.horarioGuardado = S.horario;
+  iniciarFormulario(); pintarKpis(); revalidar(); pintarOfertas();
+}
+
+$('conectar').onclick = async () => {
+  const repo = $('repo').value.trim(); const token = $('token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { msg('msgConexion', 'bad', 'Escribe el repositorio como usuario/nombre.'); return; }
+  if (!token) { msg('msgConexion', 'bad', 'Pega el token.'); return; }
+  localStorage.setItem(LS.repo, repo); localStorage.setItem(LS.token, token); $('token').value = '';
+  msg('msgConexion', 'info', 'Probando…');
+  await arrancar();
+};
+$('salir').onclick = () => { localStorage.removeItem(LS.token); location.reload(); };
+$('guardar').onclick = guardar;
+$('filtro').oninput = pintarOfertas;
+arrancar();
+</script>
+</body>
+</html>
