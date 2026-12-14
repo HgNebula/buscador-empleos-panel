@@ -37,7 +37,7 @@ article.of{display:flex;justify-content:space-between;gap:12px;align-items:cente
 article.of h3{margin:0 0 2px;font-size:15px}article.of p{margin:1px 0;font-size:13px;color:var(--mut)}
 .tag{background:#e3f0fb;color:#0b5394;border-radius:10px;padding:1px 8px;margin-right:4px;font-size:12px}
 a.btn{background:var(--pri);color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;white-space:nowrap;font-size:14px}
-.hide{display:none}.mut{color:var(--mut);font-size:13px}
+.pub{color:#1a6b3a!important;font-weight:600}.hide{display:none}.mut{color:var(--mut);font-size:13px}
 ol{margin:6px 0 0 18px;padding:0;font-size:14px}ol li{margin-bottom:5px}
 code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13px}
 @media(max-width:560px){article.of{flex-direction:column;align-items:flex-start}}
@@ -321,10 +321,32 @@ async function guardar() {
 
 // ---------------------------------------------------------------- ofertas
 function enlaceSeguro(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (_) { return null; } }
+// fecha estimada de publicacion: la guardada, o la deducida de «hace N dias» respecto al dia en que se encontro
+function fechaPublicacion(o) {
+  if (o.publicadaEn) return new Date(o.publicadaEn).getTime();
+  const m = (o.publicado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/(\d+)\s*\+?\s*(hora|minuto|dia|semana|mes)/);
+  if (!m) return null;
+  const n = parseInt(m[1], 10);
+  const dias = /hora|minuto/.test(m[2]) ? 0 : /dia/.test(m[2]) ? n : /semana/.test(m[2]) ? n * 7 : n * 30;
+  return new Date(o.fecha).getTime() - dias * 86400000;
+}
+function textoAntiguedad(o) {
+  const f = fechaPublicacion(o);
+  if (f === null) return 'fecha no informada';
+  const d = Math.floor((Date.now() - f) / 86400000);
+  return d <= 0 ? 'publicada hoy' : d === 1 ? 'publicada hace 1 día' : 'publicada hace ' + d + ' días';
+}
 function pintarOfertas() {
   const q = $('filtro').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const cont = $('ofertas'); cont.replaceChildren();
   const lista = S.ofertas.filter((o) => (o.titulo + ' ' + o.empresa + ' ' + o.lugar).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
+  lista.sort((a, b) => {
+    const fa = fechaPublicacion(a), fb = fechaPublicacion(b);
+    if (fa === null && fb === null) return new Date(b.fecha) - new Date(a.fecha);
+    if (fa === null) return 1;
+    if (fb === null) return -1;
+    return fb - fa;
+  });
   if (!lista.length) { cont.append(el('p', { class: 'mut', text: 'No hay ofertas que mostrar.' })); return; }
   lista.slice(0, 200).forEach((o) => {
     const etiquetas = el('p', {});
@@ -333,7 +355,7 @@ function pintarOfertas() {
     etiquetas.append(document.createTextNode([o.fuente, 'encontrada ' + fmtFechaHora(o.fecha)].filter(Boolean).join(' · ')));
     const link = enlaceSeguro(o.enlace);
     cont.append(el('article', { class: 'of' },
-      el('div', {}, el('h3', { text: o.titulo }), el('p', { text: [o.empresa, o.lugar, o.publicado].filter(Boolean).join(' · ') }), etiquetas),
+      el('div', {}, el('h3', { text: o.titulo }), el('p', { text: [o.empresa, o.lugar].filter(Boolean).join(' · ') }), el('p', { class: 'pub', text: '🕐 ' + textoAntiguedad(o) }), etiquetas),
       link ? el('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Ver oferta' }) : ''));
   });
 }
