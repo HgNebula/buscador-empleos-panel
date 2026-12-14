@@ -35,6 +35,7 @@ button:disabled{background:#a9b6c3;cursor:not-allowed}button.sec{background:#e8e
 .sw input{width:18px;height:18px}
 article.of{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
 article.of h3{margin:0 0 2px;font-size:15px}article.of p{margin:1px 0;font-size:13px;color:var(--mut)}
+.tag.senior{background:#fff1d6;color:#8a5a00;font-weight:600}
 .tag{background:#e3f0fb;color:#0b5394;border-radius:10px;padding:1px 8px;margin-right:4px;font-size:12px}
 a.btn{background:var(--pri);color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;white-space:nowrap;font-size:14px}
 .pub{color:#1a6b3a!important;font-weight:600}.hide{display:none}.mut{color:var(--mut);font-size:13px}
@@ -350,6 +351,7 @@ function pintarOfertas() {
   if (!lista.length) { cont.append(el('p', { class: 'mut', text: 'No hay ofertas que mostrar.' })); return; }
   lista.slice(0, 200).forEach((o) => {
     const etiquetas = el('p', {});
+    if (o.nivel === 'senior') etiquetas.append(el('span', { class: 'tag senior', text: '⭐ Senior' }));
     if (o.remoto) etiquetas.append(el('span', { class: 'tag', text: 'Remoto' }));
     if (o.jornada) etiquetas.append(el('span', { class: 'tag', text: o.jornada }));
     etiquetas.append(document.createTextNode([o.fuente, 'encontrada ' + fmtFechaHora(o.fecha)].filter(Boolean).join(' · ')));
